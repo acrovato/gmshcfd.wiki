@@ -1,11 +1,90 @@
 ## GmshCFD
 GmshCFD is a Python tool based on [Gmsh](https://gmsh.info/) for creating CFD meshes around lifting surfaces suitable for external aerodynamic analysis.
 
-## Build
-* Dev: run.py
-* Install: python -m pip install . [--user]
+## Install and run
+If you only want to use GmshCFD, you can install it using
+```bash
+python3 -m pip install . [--user]
+```
+and then run a case using
+```bash
+python3 path/to/case.py
+```
+
+If you need to develop in GmshCFD before using it, you do not need to install anything, and you can just run your case from the repo folder using
+```bash
+python3 run.py path/to/case.py
+```
 
 ## Use
-* Airfoils: Selig format (from suction TE to pressure TE, duplicated TE)
-* Domain: potential = wake => sharp TE, no BL
-* Describe cfg
+In order to run a case using GmshCFD, you just need to define a configuration file containing the information about the wing geometry. Example configuration files can be found under the [examples](https://github.com/acrovato/gmshcfd/tree/main/examples) directory. A configuration file typically contains the following lines
+```python
+cfd = gmshcfd.GmshCFD(model_name, cfg) # initialize
+cfd.generate_geometry() # generate geometry
+cfd.generate_mesh() # generate mesh
+cfd.write_geometry() # write geometry (Gmsh format) to disk
+cfd.write_mesh(format) # write mesh to disk
+```
+where `model_name` is a `str` defining the name of the model, `cfg` is a `dict` defining the parameters required to build the geometry and the mesh, and `format` is a `str` defining the format in which the mesh will be written (see [Mesh.Format](https://gmsh.info/doc/texinfo/gmsh.html#Mesh-options) formats).
+
+The configuration dictionary is split into multiple sub-dictionary and contains the following fields
+```python
+cfg = {
+    'wings': {...},
+    'domain': {...},
+    'mesh': {...},
+    'options': {...}
+}
+```
+where `wings` contains the definition of the lifting surfaces, `domain` contains the definition of the fluid domain, `mesh` contains the definition of the mesh and `options` contains additional parameters.
+
+### `wings`
+`wings` contains several fields
+```python
+'wings': {
+    str: { # name of the lifting surface
+        'le_offset': 1X2 list, # x and z distances between the leading edge of the lifting surface root and the origin
+        'le_coords': nX3 list, # x, y and z distances between the leading edge of each cross-section and the root leading edge
+        'coordinates': 1Xn list, # path to files containing the airfoil coordinates of each cross-section
+        'chords': 1Xn list, # chord lengths of each airfoil cross section
+        'incidences': 1Xn list # incidence angle of each airfoil cross section
+    }
+}
+```
+where `n` denotes the number of cross-sections used to define the wing. The files containing the airfoil coordinates must be formatted according to the Selig standard. That is, the coordinates must start at the trailing edge on the suction side, pass through the leading edge and end at the trailing edge on the pressure side. The trailing edge point must be duplicated and located at x=1, while the leading edge must not be duplicated and located at x=0. The other x-coordinates must be valued between 0 and 1. Note that each `dict` entry in `wings` will define a lifting surface and must have a unique name.
+
+### `domain`
+`domain` contains two fields
+```python
+domain: {
+    'type': str, # choose between potential, euler and rans
+    'length': float # the distance between the boundaries of the fluid domain and the origin
+}
+```
+Choosing the option `euler` or `rans` will generate a spherical domain, while selecting `potential` will generate a box-shaped domain contaning embedded wake surfaces. `rans` can only be used with blunt trailing edge wings while ´potential` can only be used with sharp trailing edges.
+
+### `mesh`
+`mesh` contains three fields
+```python
+'mesh': {
+    'wing_sizes': {
+        str: nX2 list # mesh sizes at the trailing and leading edges of each cross section of the lifting surface named str
+    },
+    'boundary_layer': { # only needed when domain=rans
+        str: { # name of the lifting surface
+            'num_layer': float, # number of extruded prismatic layers
+            'growth_ratio': float, # height ration between two successive layers (geometric series)
+            'thck_first_layer': float # height of first layer
+        }
+    },
+    'domain_size': float # mesh size at the farfield boundary
+}
+```
+
+### `options`
+`options` contains one field
+```python
+'options': {
+    'write_bl_tags': bool # whether to write the extruded prismatic boundary layer surface boundaries and volume in dedicated physical tags.
+}
+```
