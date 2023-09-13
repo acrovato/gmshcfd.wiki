@@ -1,5 +1,6 @@
 ## GmshCFD
-GmshCFD is a Python tool based on [Gmsh](https://gmsh.info/) for creating CFD meshes around lifting surfaces suitable for external aerodynamic analysis.
+GmshCFD is a Python tool based on [Gmsh](https://gmsh.info/) for creating CFD meshes around lifting surfaces suitable for external aerodynamic analysis.  
+![demo](https://github.com/acrovato/gmshcfd/assets/39187559/a19f66c7-ea7b-407b-a4da-b654b3ff636e)
 
 ## Install and run
 If you only want to use GmshCFD, you can install it using
