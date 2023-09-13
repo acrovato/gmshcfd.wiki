@@ -32,8 +32,7 @@ The configuration dictionary is split into multiple sub-dictionary and contains 
 cfg = {
     'wings': {...},
     'domain': {...},
-    'mesh': {...},
-    'options': {...}
+    'mesh': {...}
 }
 ```
 where `wings` contains the definition of the lifting surfaces, `domain` contains the definition of the fluid domain, `mesh` contains the definition of the mesh and `options` contains additional parameters.
@@ -51,7 +50,7 @@ where `wings` contains the definition of the lifting surfaces, `domain` contains
     }
 }
 ```
-where `n` denotes the number of cross-sections used to define the wing. The files containing the airfoil coordinates must be formatted according to the Selig standard. That is, the coordinates must start at the trailing edge on the suction side, pass through the leading edge and end at the trailing edge on the pressure side. The trailing edge point must be duplicated and located at x=1, while the leading edge must not be duplicated and located at x=0. The other x-coordinates must be valued between 0 and 1. Note that each `dict` entry in `wings` will define a lifting surface and must have a unique name.
+where `n` denotes the number of cross-sections used to define the wing. The files containing the airfoil coordinates must be formatted according to the Selig standard. That is, the coordinates must start at the trailing edge on the suction side, pass through the leading edge and end at the trailing edge on the pressure side. The trailing edge point must be duplicated and located at x=1, while the leading edge must not be duplicated and located at x=0. The other x-coordinates must be valued between 0 and 1. Note that each dictionary entry in `wings` will define a lifting surface and must have a unique name.
 
 ### `domain`
 `domain` contains two fields
@@ -61,7 +60,7 @@ domain: {
     'length': float # the distance between the boundaries of the fluid domain and the origin
 }
 ```
-Choosing the option `euler` or `rans` will generate a spherical domain, while selecting `potential` will generate a box-shaped domain contaning embedded wake surfaces. `rans` can only be used with blunt trailing edge wings while ´potential` can only be used with sharp trailing edges.
+Choosing the option `euler` or `rans` will generate a spherical domain, while selecting `potential` will generate a box-shaped domain containing embedded wake surfaces. `rans` can only be used with blunt trailing edge wings while ´potential` can only be used with sharp trailing edges.
 
 ### `mesh`
 `mesh` contains three fields
@@ -70,21 +69,15 @@ Choosing the option `euler` or `rans` will generate a spherical domain, while se
     'wing_sizes': {
         str: nX2 list # mesh sizes at the trailing and leading edges of each cross section of the lifting surface named str
     },
-    'boundary_layer': { # only needed when domain=rans
+    'boundary_layer': {
         str: { # name of the lifting surface
             'num_layer': float, # number of extruded prismatic layers
             'growth_ratio': float, # height ration between two successive layers (geometric series)
             'hgt_first_layer': float # height of first layer
-        }
+        },
+        'write_tags': bool # whether to write the extruded prismatic boundary layer surface boundaries and volume in dedicated physical tags
     },
     'domain_size': float # mesh size at the farfield boundary
 }
 ```
-
-### `options`
-`options` contains one field
-```python
-'options': {
-    'write_bl_tags': bool # whether to write the extruded prismatic boundary layer surface boundaries and volume in dedicated physical tags.
-}
-```
+The `boundary_layer` field is only needed for RANS computations (`domain['type']=rans`). It should contain one dictionary entry per lifting surface.
