@@ -43,9 +43,9 @@ where `wings` contains the definition of the lifting surfaces, `domain` contains
 ```python
 'wings': {
     str: { # name of the lifting surface
-        'le_offset': 1X2 list, # x and z distances between the leading edge of the lifting surface root and the origin
-        'le_coords': nX3 list, # x, y and z distances between the leading edge of each cross-section and the root leading edge
-        'coordinates': 1Xn list, # path to files containing the airfoil coordinates of each cross-section
+        'offset': 1X2 list, # x and z distances between the leading edge of the lifting surface root and the origin
+        'le_offsets': nX3 list, # x, y and z distances between the leading edge of each cross-section and the root leading edge
+        'airfoils': 1Xn list, # path to files containing the airfoil coordinates of each cross-section
         'chords': 1Xn list, # chord lengths of each airfoil cross section
         'incidences': 1Xn list # incidence angle of each airfoil cross section
     }
@@ -74,7 +74,7 @@ Choosing the option `euler` or `rans` will generate a spherical domain, while se
         str: { # name of the lifting surface
             'num_layer': float, # number of extruded prismatic layers
             'growth_ratio': float, # height ration between two successive layers (geometric series)
-            'thck_first_layer': float # height of first layer
+            'hgt_first_layer': float # height of first layer
         }
     },
     'domain_size': float # mesh size at the farfield boundary
