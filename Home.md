@@ -68,7 +68,17 @@ Choosing the option `euler` or `rans` will generate a spherical domain, while se
 ```python
 'mesh': {
     'wing_sizes': {
-        str: nX2 list # mesh sizes at the trailing and leading edges of each cross section of the lifting surface named str
+        # EITHER
+        str: { # name of the lifting surface
+            'te': 1Xn list, # mesh sizes at the trailing edges of each cross section
+            'le': 1Xn list # mesh sizes at the trailing edges of each cross section
+        }
+        # OR (only when domain['type'] = 'rans')
+        str: { # name of the lifting surface
+            'num_cell_chord': float, # number of cells along the chord
+            'num_cell_span': 1X(n-1) list, # number of cells along the span between each cross section
+            'prog_chord': float # coefficient controlling the refinement at the leading and trailing edges (beta law)
+        }
     },
     'boundary_layer': {
         str: { # name of the lifting surface
@@ -81,4 +91,4 @@ Choosing the option `euler` or `rans` will generate a spherical domain, while se
     'domain_size': float # mesh size at the farfield boundary
 }
 ```
-The `boundary_layer` field is only needed for RANS computations (`domain['type']=rans`). It should contain one dictionary entry per lifting surface.
+The `boundary_layer` field is only needed for RANS computations (`domain['type']=rans`). It should contain one dictionary entry per lifting surface. A structured (transfinite) surface mesh may be better suited for RANS computation. In that case, the number of cells along the chord and the span must be provided instead of the mesh sizes at the surface. This is only available when `domain['type']=rans`.
