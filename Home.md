@@ -57,11 +57,12 @@ where `n` denotes the number of cross-sections used to define the wing. The file
 `domain` contains two fields
 ```python
 domain: {
-    'type': str, # choose between potential, euler and rans
-    'length': float # the distance between the boundaries of the fluid domain and the origin
+    'type': ['potential', 'euler', 'rans'], # rectangular (potential) or spherical (euler, rans) domain
+    'length': float, # the distance between the boundaries of the fluid domain and the origin
+    'merge_wake': [None, 'all', 'last'] # whether to merge wake surfaces (optional, defaults to None)
 }
 ```
-Choosing the option `euler` or `rans` will generate a spherical domain, while selecting `potential` will generate a box-shaped domain containing embedded wake surfaces. `rans` can only be used with blunt trailing edge wings while ´potential` can only be used with sharp trailing edges.
+Choosing the option `euler` or `rans` will generate a spherical domain, while selecting `potential` will generate a box-shaped domain containing embedded wake surfaces. `rans` can only be used with blunt trailing edge wings while `potential` can only be used with sharp trailing edges. The optional parameter `merge_wake` controls whether to merge embedded wake surfaces in a potential domain (`None`: no merging, `all`: merge all surfaces, `last`: merge last two surfaces). It is only needed when `type=potential` and defaults to `None`.
 
 ### `mesh`
 `mesh` contains three fields
@@ -92,3 +93,13 @@ Choosing the option `euler` or `rans` will generate a spherical domain, while se
 }
 ```
 The `boundary_layer` field is only needed for RANS computations (`domain['type']=rans`). It should contain one dictionary entry per lifting surface. A structured (transfinite) surface mesh may be better suited for RANS computation. In that case, the number of cells along the chord and the span must be provided instead of the mesh sizes at the surface. This is only available when `domain['type']=rans`.
+
+## Utilities
+GmshCFD is shipped with various utilities:
+- `compute_wing_cfg`: create a list of leading edge coordinates and chord lengths for each cross-section of a wing given its planform definition
+- `compute_ff_mesh_size`: compute the mesh size at the outer fluid domain boundaries given the mesh size at the wing surface and a growth ratio
+- `add_section`: interpolate and add a new cross-section on the wing at a given normalized y-coordinate
+- `interpolate_coords`: interpolate airfoil coordinates between two given airfoil coordinates
+- `sharpen_te`: modify the coordinates of an airfoil blunt trailing edge to sharpen it
+
+The exact functions signature and documentation can be found in [utils](https://github.com/acrovato/gmshcfd/tree/main/gmshcfd/utils.py).
