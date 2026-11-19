@@ -3,24 +3,24 @@ GmshCFD is a Python tool based on [Gmsh](https://gmsh.info/) for creating CFD me
 ![demo](https://github.com/acrovato/gmshcfd/assets/39187559/31f67c41-b539-46c0-acb8-0e8e3af5b889)
 
 ## Install and run
-If you only want to use GmshCFD, you can install it using
+You can install GmshCFD using
 ```bash
 python3 -m pip install . [--user]
 ```
-and then run a case using
-```bash
-python3 path/to/case.py
+If you want GmshCFD  to create a workspace directory automatically, run a case using
+```python
+gmshcfd-run path/to/case.py
 ```
-
-If you need to develop in GmshCFD before using it, you do not need to install anything, and you can just run your case from the repo folder using
-```bash
-python3 run.py path/to/case.py
+Otherwise, you can simply run
+```python
+python3 path/to/case.py
 ```
 
 ## Use
 In order to run a case using GmshCFD, you just need to define a configuration file containing the information about the wing geometry. Example configuration files can be found under the [examples](https://github.com/acrovato/gmshcfd/tree/main/examples) directory. A configuration file typically contains the following lines
 ```python
-cfd = gmshcfd.GmshCFD(model_name, cfg) # initialize
+from gmshcfd import GmshCFD
+cfd = GmshCFD(model_name, cfg) # initialize
 cfd.generate_geometry() # generate geometry
 cfd.generate_mesh() # generate mesh
 cfd.write_geometry() # write geometry (Gmsh format) to disk
@@ -101,5 +101,6 @@ GmshCFD is shipped with various utilities:
 - `add_section`: interpolate and add a new cross-section on the wing at a given normalized y-coordinate
 - `interpolate_coords`: interpolate airfoil coordinates between two given airfoil coordinates
 - `sharpen_te`: modify the coordinates of an airfoil blunt trailing edge to sharpen it
+- `compute_le_sweep`: compute the leading edge sweep angle from the sweep angle at another chord fraction
 
 The exact functions signature and documentation can be found in [utils](https://github.com/acrovato/gmshcfd/tree/main/gmshcfd/utils.py).
