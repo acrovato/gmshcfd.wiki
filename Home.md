@@ -79,6 +79,7 @@ Choosing the option `euler` or `rans` will generate a spherical domain, while se
             'num_cell_chord': float, # number of cells along the chord
             'num_cell_span': 1X(n-1) list, # number of cells along the span between each cross section
             'prog_chord': float # coefficient controlling the refinement at the leading and trailing edges (beta law)
+            'recombine': bool # whether to recombine triangles into quadrangles
         }
     },
     'boundary_layer': {
